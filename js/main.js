@@ -17,6 +17,7 @@ const state = {
   gates: [],
   unstableTiles: [],
   tutorial: null,
+  progress: null,
   levelConfig: null,
   currentLevelKey: "level1",
   lastBellNote: "",
@@ -165,6 +166,12 @@ function update(dt) {
 
       if (pcx >= ex && pcx <= ex + ew && pcy >= ey && pcy <= ey + eh) {
         state.levelComplete = true;
+        if (window.FrescoProgress) {
+          state.progress = window.FrescoProgress.completeLevel(
+            state.progress,
+            state.currentLevelKey
+          );
+        }
         if (overlayEl) {
           if (state.currentLevelKey === "level1") {
             completeTitleEl.textContent = "Level 1 Complete!";
@@ -363,6 +370,9 @@ function loadLevel(levelKey) {
 
 function init() {
   resizeCanvas();
+  if (window.FrescoProgress) {
+    state.progress = window.FrescoProgress.load();
+  }
   loadLevel("level1");
   if (window.FrescoInput) {
     state.input = window.FrescoInput.create(canvas);
