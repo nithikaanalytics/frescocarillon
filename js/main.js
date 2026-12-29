@@ -81,7 +81,29 @@ function render() {
   const playerState = player ? `  •  ${player.state}` : "";
   ctx.fillText(`${Math.round(width)} x ${Math.round(height)}  •  ${Math.round(fps)} FPS${playerState}`, 24, 42);
   ctx.fillStyle = "#cbb38c";
-  ctx.fillText("Move: A/D or ←/→  •  Jump: W/Space  •  Strike: E", 24, 57);
+  ctx.fillText("Click or E: Interact  •  Move: A/D or ←/→", 24, 57);
+  ctx.restore();
+
+  // Bottom control instructions bar
+  const barText = "←/→ or A/D: Move   |   Space or ↑: Jump   |   E or Click: Interact with Bell";
+  ctx.save();
+  ctx.font = "12px system-ui, -apple-system, sans-serif";
+  const textW = ctx.measureText(barText).width;
+  const barW = Math.min(width - 28, textW + 32);
+  const barH = 28;
+  const barX = (width - barW) / 2;
+  const barY = height - barH - 12;
+
+  ctx.fillStyle = "rgba(38, 25, 16, 0.62)";
+  ctx.fillRect(barX, barY, barW, barH);
+  ctx.strokeStyle = "rgba(212, 162, 74, 0.6)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(barX, barY, barW, barH);
+
+  ctx.fillStyle = "#f3e5cb";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(barText, width / 2, barY + barH / 2);
   ctx.restore();
 }
 
@@ -104,7 +126,9 @@ function init() {
   resizeCanvas();
   if (window.FrescoPlayer) {
     state.player = window.FrescoPlayer.create(state.width, state.height);
-    state.input = window.FrescoPlayer.createInput();
+  }
+  if (window.FrescoInput) {
+    state.input = window.FrescoInput.create(canvas);
   }
   window.addEventListener("resize", resizeCanvas);
   state.rafId = window.requestAnimationFrame(gameLoop);

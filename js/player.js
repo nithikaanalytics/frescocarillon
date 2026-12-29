@@ -36,66 +36,17 @@
       animTime: 0,
       strikeTimer: 0,
       strikeDuration: 0.32,
+      // Smooth movement & responsive jump helpers
+      coyoteTimer: 0,
+      coyoteDuration: 0.1,
+      jumpBufferTimer: 0,
+      jumpBufferDuration: 0.12,
       // Tuning constants (scaled dynamically on resize)
       moveSpeed: 290 * scale,
+      accel: 2100 * scale,
+      decel: 2400 * scale,
       jumpSpeed: 590 * scale,
       gravity: 1450 * scale,
-    };
-  }
-
-  function createInput() {
-    const keys = new Set();
-    let jumpQueued = false;
-    let strikeQueued = false;
-
-    function onKeyDown(e) {
-      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(e.code)) {
-        e.preventDefault();
-      }
-      if (!keys.has(e.code)) {
-        if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
-          jumpQueued = true;
-        }
-        if (e.code === "KeyE" || e.code === "KeyF" || e.code === "KeyJ") {
-          strikeQueued = true;
-        }
-      }
-      keys.add(e.code);
-    }
-
-    function onKeyUp(e) {
-      keys.delete(e.code);
-    }
-
-    function onBlur() {
-      keys.clear();
-    }
-
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("keyup", onKeyUp);
-    window.addEventListener("blur", onBlur);
-
-    return {
-      getMoveDir() {
-        const left = keys.has("ArrowLeft") || keys.has("KeyA") ? 1 : 0;
-        const right = keys.has("ArrowRight") || keys.has("KeyD") ? 1 : 0;
-        return right - left;
-      },
-      consumeJump() {
-        const q = jumpQueued;
-        jumpQueued = false;
-        return q;
-      },
-      consumeStrike() {
-        const q = strikeQueued;
-        strikeQueued = false;
-        return q;
-      },
-      destroy() {
-        window.removeEventListener("keydown", onKeyDown);
-        window.removeEventListener("keyup", onKeyUp);
-        window.removeEventListener("blur", onBlur);
-      },
     };
   }
 
@@ -109,6 +60,8 @@
     player.w = 30 * scale;
     player.h = 54 * scale;
     player.moveSpeed = 290 * scale;
+    player.accel = 2100 * scale;
+    player.decel = 2400 * scale;
     player.jumpSpeed = 590 * scale;
     player.gravity = 1450 * scale;
 
@@ -137,33 +90,60 @@
     }
   }
 
-  function updatePlayer(player, input, dt, width, height, platforms) {
+  function updatePlayer(player, input, dt, width, height, platforms, onInteract) {
     player.animTime += dt;
 
-    // Horizontal input
-    const moveDir = input.getMoveDir();
+    // Smooth horizontal movement with acceleration/deceleration
     if (player.strikeTimer > 0) {
       player.strikeTimer = Math.max(0, player.strikeTimer - dt);
-      // Allow gentle momentum slow-down during strike
-      player.vx = moveDir * player.moveSpeed * 0.35;
-    } else {
-      player.vx = moveDir * player.moveSpeed;
+    }
+
+    const moveDir = input.getMoveDir();
+    const targetVx =
+      player.strikeTimer > 0
+        ? moveDir * player.moveSpeed * 0.35
+        : moveDir * player.moveSpeed;
+    const rate = moveDir !== 0 ? player.accel : player.decel;
+
+    if (player.vx < targetVx) {
+      player.vx = Math.min(targetVx, player.vx + rate * dt);
+    } else if (player.vx > targetVx) {
+      player.vx = Math.max(targetVx, player.vx - rate * dt);
     }
 
     if (moveDir !== 0 && player.strikeTimer <= 0) {
       player.facing = moveDir;
     }
 
-    // Strike placeholder trigger
-    if (input.consumeStrike() && player.strikeTimer <= 0) {
+    // Interact / Strike trigger (E key or mouse click for nearby carillon bells)
+    if (input.consumeInteract() && player.strikeTimer <= 0) {
+      const pointerPos =
+        typeof input.consumePointerPos === "function" ? input.consumePointerPos() : null;
       player.strikeTimer = player.strikeDuration;
       player.animTime = 0;
+      if (typeof onInteract === "function") {
+        onInteract(player, pointerPos);
+      }
     }
 
-    // Jump trigger
-    if (input.consumeJump() && player.onGround) {
+    // Responsive jump buffering & coyote time
+    if (input.consumeJump()) {
+      player.jumpBufferTimer = player.jumpBufferDuration;
+    } else {
+      player.jumpBufferTimer = Math.max(0, player.jumpBufferTimer - dt);
+    }
+
+    if (player.onGround) {
+      player.coyoteTimer = player.coyoteDuration;
+    } else {
+      player.coyoteTimer = Math.max(0, player.coyoteTimer - dt);
+    }
+
+    if (player.jumpBufferTimer > 0 && player.coyoteTimer > 0) {
       player.vy = -player.jumpSpeed;
       player.onGround = false;
+      player.coyoteTimer = 0;
+      player.jumpBufferTimer = 0;
     }
 
     // Apply gravity
@@ -461,7 +441,6 @@
 
   global.FrescoPlayer = {
     create: createPlayer,
-    createInput,
     resize: resizePlayer,
     update: updatePlayer,
     render: renderPlayer,
