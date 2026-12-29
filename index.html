@@ -9,9 +9,17 @@
 <body>
   <main id="game-container">
     <canvas id="game-canvas" aria-label="Fresco Carillon canvas"></canvas>
+    <div id="level-complete-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="complete-title">
+      <div class="overlay-card">
+        <h2 id="complete-title">Level 1 Complete!</h2>
+        <p id="complete-message">You mastered the carillon bells and unlocked the Sunlit Gate.</p>
+        <button id="next-level-btn" type="button">Continue to Level 2</button>
+      </div>
+    </div>
   </main>
 
   <script src="js/environment.js" defer></script>
+  <script src="js/levelConfig.js" defer></script>
   <script src="js/bellConfig.js" defer></script>
   <script src="js/carillon.js" defer></script>
   <script src="js/strikeSystem.js" defer></script>
@@ -22,6 +30,7 @@
   <script src="js/collision.js" defer></script>
   <script src="js/input.js" defer></script>
   <script src="js/player.js" defer></script>
+  <script src="js/tutorial.js" defer></script>
   <script src="js/main.js" defer></script>
 </body>
 </html>

@@ -16,11 +16,17 @@ const state = {
   chordPuzzle: null,
   gates: [],
   unstableTiles: [],
+  tutorial: null,
+  levelConfig: null,
+  currentLevelKey: "level1",
   lastBellNote: "",
   levelComplete: false,
 };
 
-const LEVEL1_EXIT = { x: 0.81, y: 0.74, w: 0.10, h: 0.16 };
+const overlayEl = document.getElementById("level-complete-overlay");
+const completeTitleEl = document.getElementById("complete-title");
+const completeMsgEl = document.getElementById("complete-message");
+const nextLevelBtn = document.getElementById("next-level-btn");
 
 function resizeCanvas() {
   const prevWidth = state.width;
@@ -133,6 +139,47 @@ function update(dt) {
   if (window.FrescoGates) {
     window.FrescoGates.update(state.gates, dt);
   }
+
+  if (window.FrescoTutorial && state.tutorial) {
+    window.FrescoTutorial.update(
+      state.tutorial,
+      state.player,
+      state.bells,
+      state.chordPuzzle,
+      state.gates
+    );
+  }
+
+  // Exit detection after gates are unlocked
+  if (!state.levelComplete && state.player && state.levelConfig && state.levelConfig.exit) {
+    const allGatesUnlocked = state.gates.every((g) => !g.locked);
+    if (allGatesUnlocked) {
+      const ex = state.levelConfig.exit.x * state.width;
+      const ey = state.levelConfig.exit.y * state.height;
+      const ew = state.levelConfig.exit.w * state.width;
+      const eh = state.levelConfig.exit.h * state.height;
+      const pcx = state.player.x + state.player.w / 2;
+      const pcy = state.player.y + state.player.h / 2;
+
+      if (pcx >= ex && pcx <= ex + ew && pcy >= ey && pcy <= ey + eh) {
+        state.levelComplete = true;
+        if (overlayEl) {
+          if (state.currentLevelKey === "level1") {
+            completeTitleEl.textContent = "Level 1 Complete!";
+            completeMsgEl.textContent =
+              "You mastered the carillon bells and unlocked the Sunlit Gate.";
+            nextLevelBtn.textContent = "Continue to Level 2";
+          } else {
+            completeTitleEl.textContent = "Level 2 Complete!";
+            completeMsgEl.textContent =
+              "You harmonized the entire Renaissance Dome Carillon!";
+            nextLevelBtn.textContent = "Play Again";
+          }
+          overlayEl.classList.remove("hidden");
+        }
+      }
+    }
+  }
 }
 
 function render() {
@@ -160,11 +207,12 @@ function render() {
     window.FrescoUnstableTiles.render(ctx, state.unstableTiles, width, height, time);
   }
 
-  // Obvious exit doorway on the right side of Level 1
-  const ex = LEVEL1_EXIT.x * width;
-  const ey = LEVEL1_EXIT.y * height;
-  const ew = LEVEL1_EXIT.w * width;
-  const eh = LEVEL1_EXIT.h * height;
+  // Obvious exit doorway loaded from levelConfig
+  const exitCfg = state.levelConfig ? state.levelConfig.exit : { x: 0.81, y: 0.74, w: 0.10, h: 0.16 };
+  const ex = exitCfg.x * width;
+  const ey = exitCfg.y * height;
+  const ew = exitCfg.w * width;
+  const eh = exitCfg.h * height;
   const gateOpen = state.gates.length === 0 || !state.gates[0].locked;
   ctx.save();
   ctx.fillStyle = gateOpen ? "rgba(245, 220, 147, 0.28)" : "rgba(62, 42, 28, 0.45)";
@@ -192,6 +240,11 @@ function render() {
   // Render chord puzzle progress HUD & harmonic effects
   if (window.FrescoChords && state.chordPuzzle) {
     window.FrescoChords.render(ctx, state.chordPuzzle, width, height);
+  }
+
+  // Render contextual tutorial hint & objective progress
+  if (window.FrescoTutorial && state.tutorial) {
+    window.FrescoTutorial.render(ctx, state.tutorial, state.chordPuzzle, width);
   }
 
   // Subtle title badge, viewport/FPS readout & controls hint
@@ -259,22 +312,31 @@ function gameLoop(timestamp) {
   state.rafId = window.requestAnimationFrame(gameLoop);
 }
 
-function init() {
-  resizeCanvas();
+function loadLevel(levelKey) {
+  state.currentLevelKey = levelKey;
+  state.levelComplete = false;
+  state.lastBellNote = "";
+  if (overlayEl) {
+    overlayEl.classList.add("hidden");
+  }
+
+  if (window.FrescoLevelConfig) {
+    state.levelConfig = window.FrescoLevelConfig.getLevel(levelKey);
+  }
   if (window.FrescoCarillon) {
-    state.bells = window.FrescoCarillon.createLevelBells("level1");
+    state.bells = window.FrescoCarillon.createLevelBells(levelKey);
   }
   if (window.FrescoStrike) {
     state.strikeSystem = window.FrescoStrike.create();
   }
   if (window.FrescoGates) {
-    state.gates = window.FrescoGates.createLevelGates("level1");
+    state.gates = window.FrescoGates.createLevelGates(levelKey);
   }
   if (window.FrescoUnstableTiles) {
-    state.unstableTiles = window.FrescoUnstableTiles.createLevelTiles("level1");
+    state.unstableTiles = window.FrescoUnstableTiles.createLevelTiles(levelKey);
   }
   if (window.FrescoChords) {
-    state.chordPuzzle = window.FrescoChords.create("level1");
+    state.chordPuzzle = window.FrescoChords.create(levelKey);
     if (window.FrescoGates) {
       state.chordPuzzle.onChordComplete.push((chord) => {
         window.FrescoGates.unlockByChordId(state.gates, chord.id);
@@ -286,13 +348,28 @@ function init() {
       });
     }
   }
+  if (window.FrescoTutorial) {
+    state.tutorial = window.FrescoTutorial.create(levelKey);
+  }
   if (window.FrescoPlayer) {
     state.player = window.FrescoPlayer.create(state.width, state.height);
-    // Clear beginner-friendly starting position on the left side of Level 1
-    state.player.x = state.width * 0.08;
+    if (state.levelConfig && state.levelConfig.start) {
+      state.player.x = state.width * state.levelConfig.start.x;
+    }
   }
+}
+
+function init() {
+  resizeCanvas();
+  loadLevel("level1");
   if (window.FrescoInput) {
     state.input = window.FrescoInput.create(canvas);
+  }
+  if (nextLevelBtn) {
+    nextLevelBtn.addEventListener("click", () => {
+      const next = state.currentLevelKey === "level1" ? "level2" : "level1";
+      loadLevel(next);
+    });
   }
   window.addEventListener("resize", resizeCanvas);
   state.rafId = window.requestAnimationFrame(gameLoop);
