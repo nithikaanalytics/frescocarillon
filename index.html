@@ -9,6 +9,10 @@
 <body>
   <main id="game-container">
     <canvas id="game-canvas" aria-label="Fresco Carillon canvas"></canvas>
+    <div id="audio-controls" aria-label="Audio controls">
+      <button id="mute-btn" type="button" title="Mute / Unmute">♪</button>
+      <input id="volume-slider" type="range" min="0" max="100" value="60" aria-label="Volume">
+    </div>
     <div id="level-complete-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="complete-title">
       <div class="overlay-card">
         <h2 id="complete-title">Level 1 Complete!</h2>
@@ -33,6 +37,7 @@
   <script src="js/tutorial.js" defer></script>
   <script src="js/progress.js" defer></script>
   <script src="js/hud.js" defer></script>
+  <script src="js/audio.js" defer></script>
   <script src="js/main.js" defer></script>
 </body>
 </html>

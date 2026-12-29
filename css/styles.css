@@ -84,3 +84,38 @@ body {
   background: #fff0c2;
   transform: translateY(-1px);
 }
+
+#audio-controls {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  background: rgba(38, 25, 16, 0.72);
+  border: 1px solid rgba(212, 162, 74, 0.6);
+  z-index: 5;
+}
+
+#mute-btn {
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #d4a24a;
+  background: #463222;
+  color: #f5dc93;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#mute-btn.muted {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+#volume-slider {
+  width: 78px;
+  accent-color: #d4a24a;
+  cursor: pointer;
+}

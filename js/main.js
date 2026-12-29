@@ -28,6 +28,8 @@ const overlayEl = document.getElementById("level-complete-overlay");
 const completeTitleEl = document.getElementById("complete-title");
 const completeMsgEl = document.getElementById("complete-message");
 const nextLevelBtn = document.getElementById("next-level-btn");
+const muteBtn = document.getElementById("mute-btn");
+const volumeSlider = document.getElementById("volume-slider");
 
 function resizeCanvas() {
   const prevWidth = state.width;
@@ -106,6 +108,7 @@ function update(dt) {
     );
 
     if (window.FrescoUnstableTiles) {
+      const prevCollapsed = state.unstableTiles.filter((t) => t.state === "collapsed").length;
       window.FrescoUnstableTiles.update(
         state.unstableTiles,
         state.player,
@@ -113,6 +116,10 @@ function update(dt) {
         state.width,
         state.height
       );
+      const nowCollapsed = state.unstableTiles.filter((t) => t.state === "collapsed").length;
+      if (nowCollapsed > prevCollapsed && window.FrescoAudio) {
+        window.FrescoAudio.playTileCrumble();
+      }
       if (window.FrescoUnstableTiles.checkPlayerFall(state.unstableTiles, state.player, state.width, state.height)) {
         // Reset tiles and respawn player cleanly on failure
         window.FrescoUnstableTiles.resetTiles(state.unstableTiles);
@@ -166,6 +173,9 @@ function update(dt) {
 
       if (pcx >= ex && pcx <= ex + ew && pcy >= ey && pcy <= ey + eh) {
         state.levelComplete = true;
+        if (window.FrescoAudio) {
+          window.FrescoAudio.playVictory();
+        }
         if (window.FrescoProgress) {
           state.progress = window.FrescoProgress.completeLevel(
             state.progress,
@@ -354,10 +364,17 @@ function loadLevel(levelKey) {
     if (window.FrescoGates) {
       state.chordPuzzle.onChordComplete.push((chord) => {
         window.FrescoGates.unlockByChordId(state.gates, chord.id);
+        if (window.FrescoAudio) {
+          window.FrescoAudio.playChord();
+          window.FrescoAudio.playGateOpen();
+        }
       });
     }
     if (window.FrescoStrike && state.strikeSystem) {
       window.FrescoStrike.onStrike(state.strikeSystem, (strikeEvent) => {
+        if (window.FrescoAudio) {
+          window.FrescoAudio.playBell(strikeEvent.frequency);
+        }
         window.FrescoChords.recordStrike(state.chordPuzzle, strikeEvent.note);
       });
     }
@@ -386,6 +403,17 @@ function init() {
     nextLevelBtn.addEventListener("click", () => {
       const next = state.currentLevelKey === "level1" ? "level2" : "level1";
       loadLevel(next);
+    });
+  }
+  if (muteBtn && window.FrescoAudio) {
+    muteBtn.addEventListener("click", () => {
+      const nowMuted = window.FrescoAudio.setMuted(!window.FrescoAudio.isMuted());
+      muteBtn.classList.toggle("muted", nowMuted);
+    });
+  }
+  if (volumeSlider && window.FrescoAudio) {
+    volumeSlider.addEventListener("input", () => {
+      window.FrescoAudio.setVolume(Number(volumeSlider.value) / 100);
     });
   }
   window.addEventListener("resize", resizeCanvas);
