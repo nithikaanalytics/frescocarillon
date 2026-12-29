@@ -14,12 +14,53 @@
       <input id="volume-slider" type="range" min="0" max="100" value="60" aria-label="Volume">
     </div>
     <div id="title-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="title-heading">
-      <div class="overlay-card">
+      <div class="overlay-card menu-card">
+        <div class="menu-ornament">✦</div>
         <h2 id="title-heading">Fresco Carillon</h2>
-        <p>Ring harmonic chords across the Renaissance dome to unlock acoustic gates and reach the exit.</p>
-        <div class="btn-row">
-          <button id="start-l1-btn" class="action-btn" type="button">Play Level 1</button>
-          <button id="start-l2-btn" class="action-btn secondary" type="button" disabled>Level 2 (Locked)</button>
+        <p class="menu-subtitle">A Plaster-Mosaic Musical Adventure</p>
+
+        <div id="menu-main" class="menu-panel">
+          <div class="menu-stack">
+            <button id="menu-play-btn" class="action-btn" type="button">Play</button>
+            <button id="menu-levels-btn" class="action-btn secondary" type="button">Level Select</button>
+            <button id="menu-instructions-btn" class="action-btn secondary" type="button">Instructions</button>
+            <button id="menu-settings-btn" class="action-btn secondary" type="button">Settings</button>
+          </div>
+        </div>
+
+        <div id="menu-levels" class="menu-panel hidden">
+          <p class="panel-heading">Choose a Dome Stage</p>
+          <div class="btn-row">
+            <button id="start-l1-btn" class="action-btn" type="button">Level 1: Dome</button>
+            <button id="start-l2-btn" class="action-btn secondary" type="button" disabled>Level 2 (Locked)</button>
+          </div>
+          <button class="action-btn secondary back-btn" data-menu-back type="button">Back</button>
+        </div>
+
+        <div id="menu-instructions" class="menu-panel hidden">
+          <p class="panel-heading">How to Play</p>
+          <ul class="instructions-list">
+            <li><strong>Move:</strong> ← / → or A / D</li>
+            <li><strong>Jump:</strong> Space or ↑</li>
+            <li><strong>Strike Bell:</strong> E or Left Click</li>
+            <li><strong>Pause / Restart:</strong> Esc / P &nbsp;•&nbsp; R</li>
+            <li>Ring the required harmonic chord to open each acoustic gate.</li>
+            <li>Unstable plaster-mosaic tiles collapse exactly 2 seconds after stepping on them.</li>
+          </ul>
+          <button class="action-btn secondary back-btn" data-menu-back type="button">Back</button>
+        </div>
+
+        <div id="menu-settings" class="menu-panel hidden">
+          <p class="panel-heading">Settings</p>
+          <div class="settings-row">
+            <label for="menu-volume-slider">Master Volume</label>
+            <input id="menu-volume-slider" type="range" min="0" max="100" value="60">
+          </div>
+          <div class="btn-row">
+            <button id="menu-mute-btn" class="action-btn secondary" type="button">Mute Audio</button>
+            <button id="reset-progress-btn" class="action-btn secondary" type="button">Reset Progress</button>
+          </div>
+          <button class="action-btn secondary back-btn" data-menu-back type="button">Back</button>
         </div>
       </div>
     </div>

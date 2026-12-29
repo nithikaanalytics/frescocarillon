@@ -34,24 +34,108 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(24, 15, 10, 0.62);
-  backdrop-filter: blur(2px);
+  background: rgba(24, 15, 10, 0.64);
+  backdrop-filter: blur(3px);
   z-index: 10;
+  opacity: 1;
+  transition: opacity 0.28s ease;
 }
 
 .overlay.hidden {
   display: none;
+  opacity: 0;
 }
 
 .overlay-card {
-  max-width: 380px;
+  max-width: 400px;
+  width: 90%;
   padding: 28px 32px;
   text-align: center;
-  background: #2e2017;
+  background: linear-gradient(180deg, #3a281c 0%, #261911 100%);
   border: 2px solid #d4a24a;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 0 4px rgba(130, 56, 38, 0.55), 0 18px 42px rgba(0, 0, 0, 0.55);
   color: #f6ebd5;
   font-family: Georgia, serif;
+  animation: cardFadeIn 0.28s ease;
+}
+
+@keyframes cardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.menu-ornament {
+  color: #f5dc93;
+  font-size: 18px;
+  letter-spacing: 6px;
+  margin-bottom: 4px;
+}
+
+.menu-subtitle {
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #e0caa6;
+  margin-bottom: 18px;
+}
+
+.menu-panel.hidden {
+  display: none;
+}
+
+.menu-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.panel-heading {
+  font-size: 14px;
+  color: #f5dc93;
+  margin-bottom: 12px;
+  font-family: Georgia, serif;
+}
+
+.instructions-list {
+  list-style: none;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #e9d5b4;
+  font-family: system-ui, -apple-system, sans-serif;
+  margin-bottom: 16px;
+}
+
+.instructions-list li {
+  margin-bottom: 6px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: #e9d5b4;
+}
+
+.settings-row input[type="range"] {
+  accent-color: #d4a24a;
+  width: 140px;
+  cursor: pointer;
+}
+
+.back-btn {
+  margin-top: 14px;
+  width: 100%;
 }
 
 .overlay-card h2 {

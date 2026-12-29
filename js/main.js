@@ -26,8 +26,25 @@ const state = {
 };
 
 const titleOverlayEl = document.getElementById("title-overlay");
+const menuMainPanel = document.getElementById("menu-main");
+const menuLevelsPanel = document.getElementById("menu-levels");
+const menuInstructionsPanel = document.getElementById("menu-instructions");
+const menuSettingsPanel = document.getElementById("menu-settings");
+const menuPlayBtn = document.getElementById("menu-play-btn");
+const menuLevelsBtn = document.getElementById("menu-levels-btn");
+const menuInstructionsBtn = document.getElementById("menu-instructions-btn");
+const menuSettingsBtn = document.getElementById("menu-settings-btn");
+const menuVolumeSlider = document.getElementById("menu-volume-slider");
+const menuMuteBtn = document.getElementById("menu-mute-btn");
+const resetProgressBtn = document.getElementById("reset-progress-btn");
 const startL1Btn = document.getElementById("start-l1-btn");
 const startL2Btn = document.getElementById("start-l2-btn");
+
+function showMenuPanel(panel) {
+  [menuMainPanel, menuLevelsPanel, menuInstructionsPanel, menuSettingsPanel].forEach((p) => {
+    if (p) p.classList.toggle("hidden", p !== panel);
+  });
+}
 const pauseOverlayEl = document.getElementById("pause-overlay");
 const resumeBtn = document.getElementById("resume-btn");
 const pauseRestartBtn = document.getElementById("pause-restart-btn");
@@ -432,6 +449,47 @@ function init() {
       const next = state.currentLevelKey === "level1" ? "level2" : "level1";
       loadLevel(next);
       setMode("playing");
+    });
+  }
+  if (menuPlayBtn) {
+    menuPlayBtn.addEventListener("click", () => {
+      loadLevel("level1");
+      setMode("playing");
+    });
+  }
+  if (menuLevelsBtn) {
+    menuLevelsBtn.addEventListener("click", () => {
+      syncTitleButtons();
+      showMenuPanel(menuLevelsPanel);
+    });
+  }
+  if (menuInstructionsBtn) {
+    menuInstructionsBtn.addEventListener("click", () => showMenuPanel(menuInstructionsPanel));
+  }
+  if (menuSettingsBtn) {
+    menuSettingsBtn.addEventListener("click", () => showMenuPanel(menuSettingsPanel));
+  }
+  document.querySelectorAll("[data-menu-back]").forEach((btn) => {
+    btn.addEventListener("click", () => showMenuPanel(menuMainPanel));
+  });
+  if (menuVolumeSlider && window.FrescoAudio) {
+    menuVolumeSlider.addEventListener("input", () => {
+      const v = Number(menuVolumeSlider.value);
+      window.FrescoAudio.setVolume(v / 100);
+      if (volumeSlider) volumeSlider.value = String(v);
+    });
+  }
+  if (menuMuteBtn && window.FrescoAudio) {
+    menuMuteBtn.addEventListener("click", () => {
+      const nowMuted = window.FrescoAudio.setMuted(!window.FrescoAudio.isMuted());
+      menuMuteBtn.textContent = nowMuted ? "Unmute Audio" : "Mute Audio";
+      if (muteBtn) muteBtn.classList.toggle("muted", nowMuted);
+    });
+  }
+  if (resetProgressBtn && window.FrescoProgress) {
+    resetProgressBtn.addEventListener("click", () => {
+      state.progress = window.FrescoProgress.reset();
+      syncTitleButtons();
     });
   }
   if (startL1Btn) {
