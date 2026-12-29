@@ -147,41 +147,20 @@
     }
 
     // Apply gravity
-    const prevBottom = player.y + player.h;
     player.vy += player.gravity * dt;
 
-    // Integrate position
-    player.x += player.vx * dt;
-    player.y += player.vy * dt;
+    // Resolve movement & collisions against solid platforms, walls, and ground
+    const dx = player.vx * dt;
+    const dy = player.vy * dt;
 
-    // Ground & platform detection (landing on top surface while descending)
-    player.onGround = false;
-    const platList = Array.isArray(platforms) ? platforms : [];
-    const footLeft = player.x + player.w * 0.18;
-    const footRight = player.x + player.w * 0.82;
-    const newBottom = player.y + player.h;
-
-    if (player.vy >= 0) {
-      for (let i = 0; i < platList.length; i++) {
-        const p = platList[i];
-        const px = p.x * width;
-        const py = p.y * height;
-        const pw = p.w * width;
-
-        const horizontallyOver = footRight > px && footLeft < px + pw;
-        const crossedTop = prevBottom <= py + 6 && newBottom >= py;
-
-        if (horizontallyOver && crossedTop) {
-          player.y = py - player.h;
-          player.vy = 0;
-          player.onGround = true;
-          break;
-        }
-      }
+    if (global.FrescoCollision) {
+      global.FrescoCollision.resolveEntityMovement(player, dx, dy, width, height, platforms);
+    } else {
+      player.x += dx;
+      player.y += dy;
+      player.onGround = false;
+      clampToBounds(player, width, height);
     }
-
-    // Keep player inside visible game area
-    clampToBounds(player, width, height);
 
     // Update animation state
     if (player.strikeTimer > 0) {
