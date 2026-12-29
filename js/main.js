@@ -256,6 +256,11 @@ function render() {
     window.FrescoTutorial.render(ctx, state.tutorial, state.chordPuzzle, width);
   }
 
+  // Render unified HUD (level, objectives, chord progress, gate status, tile countdowns)
+  if (window.FrescoHUD) {
+    window.FrescoHUD.render(ctx, state);
+  }
+
   // Subtle title badge, viewport/FPS readout & controls hint
   ctx.save();
   ctx.fillStyle = "rgba(38, 25, 16, 0.58)";
