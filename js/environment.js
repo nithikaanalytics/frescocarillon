@@ -649,18 +649,54 @@
     ctx.restore();
   }
 
-  function renderEnvironment(ctx, w, h, time) {
+  const LEVEL_PLATFORMS = {
+    level1: PLATFORMS,
+    // Level 2: Two distinct platform lanes (lower floor lane + upper gallery lane)
+    level2: [
+      // Main stone floor
+      { x: 0.0, y: 0.90, w: 1.0, h: 0.10, type: "floor" },
+      // Lower stepping stones
+      { x: 0.04, y: 0.74, w: 0.16, h: 0.036, type: "stone" },
+      { x: 0.80, y: 0.74, w: 0.16, h: 0.036, type: "stone" },
+      // Mid connector platforms linking lower and upper lanes
+      { x: 0.21, y: 0.62, w: 0.15, h: 0.03, type: "wood" },
+      { x: 0.64, y: 0.62, w: 0.15, h: 0.03, type: "wood" },
+      { x: 0.41, y: 0.66, w: 0.18, h: 0.036, type: "dais" },
+      // Upper gallery lane
+      { x: 0.12, y: 0.44, w: 0.18, h: 0.028, type: "wood" },
+      { x: 0.39, y: 0.42, w: 0.22, h: 0.032, type: "stone" },
+      { x: 0.70, y: 0.44, w: 0.18, h: 0.028, type: "wood" },
+    ],
+  };
+
+  function getLevelPlatforms(levelKey) {
+    return LEVEL_PLATFORMS[levelKey] || LEVEL_PLATFORMS.level1;
+  }
+
+  function renderEnvironment(ctx, w, h, time, levelKey) {
+    const isLevel2 = levelKey === "level2";
     drawDomeBackground(ctx, w, h, time);
+
+    // Subtle twilight lapis & warm gold wash to make Level 2 visually distinct
+    if (isLevel2) {
+      ctx.save();
+      ctx.fillStyle = "rgba(42, 62, 92, 0.22)";
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+
     drawPlasterWalls(ctx, w, h);
     drawMosaicDecorations(ctx, w, h);
     drawArchitecture(ctx, w, h);
-    drawPlatforms(ctx, w, h);
+    getLevelPlatforms(levelKey).forEach((plat) => drawPlatform(ctx, plat, w, h));
     drawDustMotes(ctx, w, h, time);
   }
 
   global.FrescoEnvironment = {
     PALETTE,
     PLATFORMS,
+    LEVEL_PLATFORMS,
+    getLevelPlatforms,
     render: renderEnvironment,
   };
 })(window);

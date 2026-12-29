@@ -56,7 +56,9 @@ function update(dt) {
   }
 
   if (state.player && state.input && window.FrescoPlayer) {
-    const platforms = window.FrescoEnvironment ? window.FrescoEnvironment.PLATFORMS : [];
+    const platforms = window.FrescoEnvironment
+      ? window.FrescoEnvironment.getLevelPlatforms(state.currentLevelKey)
+      : [];
     const onInteract = (player, pointerPos) => {
       if (window.FrescoStrike && state.strikeSystem) {
         const strike = window.FrescoStrike.tryStrike(
@@ -187,7 +189,7 @@ function render() {
 
   // Render the Renaissance dome interior environment
   if (window.FrescoEnvironment) {
-    window.FrescoEnvironment.render(ctx, width, height, time);
+    window.FrescoEnvironment.render(ctx, width, height, time, state.currentLevelKey);
   } else {
     ctx.fillStyle = "#2b241f";
     ctx.fillRect(0, 0, width, height);
