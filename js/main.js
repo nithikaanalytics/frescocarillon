@@ -36,33 +36,31 @@ function update(dt) {
 function render() {
   const { width, height, time, fps } = state;
 
-  // Background fill
-  ctx.fillStyle = "#2b241f";
-  ctx.fillRect(0, 0, width, height);
+  // Render the Renaissance dome interior environment
+  if (window.FrescoEnvironment) {
+    window.FrescoEnvironment.render(ctx, width, height, time);
+  } else {
+    ctx.fillStyle = "#2b241f";
+    ctx.fillRect(0, 0, width, height);
+  }
 
-  // Subtle responsive center frame
-  const radius = Math.min(width, height) * 0.14;
-  const pulse = 1 + Math.sin(time * 2.5) * 0.06;
-
+  // Subtle title badge & Phase 1 viewport/FPS readout
   ctx.save();
-  ctx.translate(width / 2, height / 2);
+  ctx.fillStyle = "rgba(38, 25, 16, 0.55)";
+  ctx.fillRect(14, 14, 224, 48);
+  ctx.strokeStyle = "rgba(212, 162, 74, 0.7)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(14, 14, 224, 48);
 
-  ctx.beginPath();
-  ctx.arc(0, 0, radius * pulse, 0, Math.PI * 2);
-  ctx.strokeStyle = "#d9b06c";
-  ctx.lineWidth = 3;
-  ctx.stroke();
+  ctx.fillStyle = "#f6ebd5";
+  ctx.font = "600 16px Georgia, serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+  ctx.fillText("Fresco Carillon", 24, 22);
 
-  ctx.fillStyle = "#f3e6cf";
-  ctx.font = "600 22px Georgia, serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText("Fresco Carillon", 0, -8);
-
-  ctx.fillStyle = "#cbb89a";
-  ctx.font = "13px system-ui, -apple-system, sans-serif";
-  ctx.fillText(`${Math.round(width)} x ${Math.round(height)}  •  ${Math.round(fps)} FPS`, 0, 18);
-
+  ctx.fillStyle = "#e0caa6";
+  ctx.font = "11px system-ui, -apple-system, sans-serif";
+  ctx.fillText(`${Math.round(width)} x ${Math.round(height)}  •  ${Math.round(fps)} FPS`, 24, 43);
   ctx.restore();
 }
 
