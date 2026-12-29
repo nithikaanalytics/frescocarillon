@@ -13,6 +13,7 @@ const state = {
   input: null,
   bells: [],
   strikeSystem: null,
+  chordPuzzle: null,
   lastBellNote: "",
 };
 
@@ -95,6 +96,10 @@ function update(dt) {
   if (window.FrescoStrike && state.strikeSystem) {
     window.FrescoStrike.update(state.strikeSystem, dt);
   }
+
+  if (window.FrescoChords && state.chordPuzzle) {
+    window.FrescoChords.update(state.chordPuzzle, dt);
+  }
 }
 
 function render() {
@@ -121,6 +126,11 @@ function render() {
   // Render strike impact effects above the player & bells
   if (window.FrescoStrike && state.strikeSystem) {
     window.FrescoStrike.render(ctx, state.strikeSystem);
+  }
+
+  // Render chord puzzle progress HUD & harmonic effects
+  if (window.FrescoChords && state.chordPuzzle) {
+    window.FrescoChords.render(ctx, state.chordPuzzle, width, height);
   }
 
   // Subtle title badge, viewport/FPS readout & controls hint
@@ -195,6 +205,14 @@ function init() {
   }
   if (window.FrescoStrike) {
     state.strikeSystem = window.FrescoStrike.create();
+  }
+  if (window.FrescoChords) {
+    state.chordPuzzle = window.FrescoChords.create("level1");
+    if (window.FrescoStrike && state.strikeSystem) {
+      window.FrescoStrike.onStrike(state.strikeSystem, (strikeEvent) => {
+        window.FrescoChords.recordStrike(state.chordPuzzle, strikeEvent.note);
+      });
+    }
   }
   if (window.FrescoPlayer) {
     state.player = window.FrescoPlayer.create(state.width, state.height);
