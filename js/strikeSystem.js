@@ -134,22 +134,44 @@
       const t = Math.min(1, fx.age / fx.duration);
       const alpha = 1 - t;
 
-      // Expanding golden impact ring
+      // Expanding double golden impact ring
       ctx.strokeStyle = `rgba(245, 220, 147, ${alpha * 0.9})`;
       ctx.lineWidth = Math.max(1, 3.5 * alpha);
       ctx.beginPath();
-      ctx.arc(fx.x, fx.y, 12 + t * 54, 0, Math.PI * 2);
+      ctx.arc(fx.x, fx.y, 12 + t * 56, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Spark burst particles
-      ctx.fillStyle = `rgba(255, 240, 185, ${alpha})`;
+      ctx.strokeStyle = `rgba(216, 125, 92, ${alpha * 0.55})`;
+      ctx.lineWidth = Math.max(1, 2.0 * alpha);
+      ctx.beginPath();
+      ctx.arc(fx.x, fx.y, 6 + t * 36, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Mosaic tessera spark burst particles
       for (let p = 0; p < fx.particles.length; p++) {
         const pt = fx.particles[p];
         const px = fx.x + pt.vx * fx.age;
         const py = fx.y + pt.vy * fx.age + 45 * fx.age * fx.age;
-        ctx.beginPath();
-        ctx.arc(px, py, pt.r * (0.4 + 0.6 * alpha), 0, Math.PI * 2);
-        ctx.fill();
+        const sz = pt.r * (0.45 + 0.7 * alpha);
+
+        ctx.fillStyle = p % 3 === 0
+          ? `rgba(216, 125, 92, ${alpha})`
+          : `rgba(255, 240, 185, ${alpha})`;
+
+        if (p % 2 === 0) {
+          // Diamond mosaic shard
+          ctx.beginPath();
+          ctx.moveTo(px, py - sz);
+          ctx.lineTo(px + sz, py);
+          ctx.lineTo(px, py + sz);
+          ctx.lineTo(px - sz, py);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(px, py, sz, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       // Floating musical note feedback

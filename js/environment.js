@@ -673,22 +673,66 @@
     return LEVEL_PLATFORMS[levelKey] || LEVEL_PLATFORMS.level1;
   }
 
-  function renderEnvironment(ctx, w, h, time, levelKey) {
-    const isLevel2 = levelKey === "level2";
-    drawDomeBackground(ctx, w, h, time);
+  // Offscreen cache for static Renaissance dome architecture (rebuilt only on resize or level change)
+  let bgCacheCanvas = null;
+  let bgCacheKey = "";
 
-    // Subtle twilight lapis & warm gold wash to make Level 2 visually distinct
-    if (isLevel2) {
-      ctx.save();
-      ctx.fillStyle = "rgba(42, 62, 92, 0.22)";
-      ctx.fillRect(0, 0, w, h);
-      ctx.restore();
+  function ensureStaticCache(w, h, levelKey) {
+    const key = `${Math.round(w)}x${Math.round(h)}:${levelKey || "level1"}`;
+    if (bgCacheCanvas && bgCacheKey === key) {
+      return bgCacheCanvas;
     }
 
-    drawPlasterWalls(ctx, w, h);
-    drawMosaicDecorations(ctx, w, h);
-    drawArchitecture(ctx, w, h);
-    getLevelPlatforms(levelKey).forEach((plat) => drawPlatform(ctx, plat, w, h));
+    if (typeof document === "undefined" || !document.createElement) {
+      return null;
+    }
+
+    const off = document.createElement("canvas");
+    off.width = Math.max(1, Math.round(w));
+    off.height = Math.max(1, Math.round(h));
+    const octx = off.getContext("2d");
+    if (!octx) return null;
+
+    const isLevel2 = levelKey === "level2";
+    drawDomeBackground(octx, w, h, 0);
+
+    if (isLevel2) {
+      octx.save();
+      octx.fillStyle = "rgba(42, 62, 92, 0.22)";
+      octx.fillRect(0, 0, w, h);
+      octx.restore();
+    }
+
+    drawPlasterWalls(octx, w, h);
+    drawMosaicDecorations(octx, w, h);
+    drawArchitecture(octx, w, h);
+    getLevelPlatforms(levelKey).forEach((plat) => drawPlatform(octx, plat, w, h));
+
+    bgCacheCanvas = off;
+    bgCacheKey = key;
+    return off;
+  }
+
+  function renderEnvironment(ctx, w, h, time, levelKey) {
+    const cached = ensureStaticCache(w, h, levelKey);
+    if (cached) {
+      ctx.drawImage(cached, 0, 0, w, h);
+    } else {
+      const isLevel2 = levelKey === "level2";
+      drawDomeBackground(ctx, w, h, time);
+      if (isLevel2) {
+        ctx.save();
+        ctx.fillStyle = "rgba(42, 62, 92, 0.22)";
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+      }
+      drawPlasterWalls(ctx, w, h);
+      drawMosaicDecorations(ctx, w, h);
+      drawArchitecture(ctx, w, h);
+      getLevelPlatforms(levelKey).forEach((plat) => drawPlatform(ctx, plat, w, h));
+    }
+
+    // Gentle animated dust motes & subtle oculus shimmer on top of cached architecture
     drawDustMotes(ctx, w, h, time);
   }
 
