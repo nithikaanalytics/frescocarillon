@@ -5,8 +5,7 @@
 
   const LEVEL_UNSTABLE_TILES = {
     level1: [
-      { id: "l1-tile-1", x: 0.36, y: 0.90, w: 0.08, h: 0.045 },
-      { id: "l1-tile-2", x: 0.56, y: 0.90, w: 0.08, h: 0.045 },
+      { id: "l1-tile-1", x: 0.49, y: 0.90, w: 0.075, h: 0.045 },
     ],
     level2: [
       { id: "l2-tile-1", x: 0.32, y: 0.90, w: 0.09, h: 0.045 },

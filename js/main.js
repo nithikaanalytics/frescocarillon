@@ -17,7 +17,10 @@ const state = {
   gates: [],
   unstableTiles: [],
   lastBellNote: "",
+  levelComplete: false,
 };
+
+const LEVEL1_EXIT = { x: 0.81, y: 0.74, w: 0.10, h: 0.16 };
 
 function resizeCanvas() {
   const prevWidth = state.width;
@@ -153,10 +156,28 @@ function render() {
     window.FrescoGates.render(ctx, state.gates, width, height, time);
   }
 
-  // Render unstable plaster-mosaic floor tiles
   if (window.FrescoUnstableTiles) {
     window.FrescoUnstableTiles.render(ctx, state.unstableTiles, width, height, time);
   }
+
+  // Obvious exit doorway on the right side of Level 1
+  const ex = LEVEL1_EXIT.x * width;
+  const ey = LEVEL1_EXIT.y * height;
+  const ew = LEVEL1_EXIT.w * width;
+  const eh = LEVEL1_EXIT.h * height;
+  const gateOpen = state.gates.length === 0 || !state.gates[0].locked;
+  ctx.save();
+  ctx.fillStyle = gateOpen ? "rgba(245, 220, 147, 0.28)" : "rgba(62, 42, 28, 0.45)";
+  ctx.fillRect(ex, ey, ew, eh);
+  ctx.strokeStyle = gateOpen ? "#f5dc93" : "rgba(212, 162, 74, 0.55)";
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(ex, ey, ew, eh);
+  ctx.fillStyle = gateOpen ? "#fff3d1" : "#cbb38c";
+  ctx.font = "700 12px Georgia, serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(gateOpen ? "EXIT →" : "LOCKED", ex + ew / 2, ey + eh * 0.42);
+  ctx.restore();
 
   // Render the main playable character
   if (player && window.FrescoPlayer) {
@@ -267,6 +288,8 @@ function init() {
   }
   if (window.FrescoPlayer) {
     state.player = window.FrescoPlayer.create(state.width, state.height);
+    // Clear beginner-friendly starting position on the left side of Level 1
+    state.player.x = state.width * 0.08;
   }
   if (window.FrescoInput) {
     state.input = window.FrescoInput.create(canvas);

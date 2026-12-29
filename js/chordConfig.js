@@ -9,13 +9,7 @@
         id: "l1-triad",
         name: "Sunlit Triad",
         sequence: ["C4", "E4", "G4"],
-        maxGapSeconds: 6,
-      },
-      {
-        id: "l1-arch",
-        name: "Arch Echo",
-        sequence: ["E4", "G4", "A4"],
-        maxGapSeconds: 6,
+        maxGapSeconds: 8,
       },
     ],
     level2: [
