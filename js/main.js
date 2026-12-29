@@ -15,6 +15,7 @@ const state = {
   strikeSystem: null,
   chordPuzzle: null,
   gates: [],
+  unstableTiles: [],
   lastBellNote: "",
 };
 
@@ -76,16 +77,36 @@ function update(dt) {
     const gateStructures = window.FrescoGates
       ? window.FrescoGates.getSolidStructures(state.gates)
       : [];
+    const tilePlatforms = window.FrescoUnstableTiles
+      ? window.FrescoUnstableTiles.getSolidPlatforms(state.unstableTiles)
+      : [];
+    const allPlatforms = tilePlatforms.length > 0 ? platforms.concat(tilePlatforms) : platforms;
+
     window.FrescoPlayer.update(
       state.player,
       state.input,
       dt,
       state.width,
       state.height,
-      platforms,
+      allPlatforms,
       onInteract,
       gateStructures
     );
+
+    if (window.FrescoUnstableTiles) {
+      window.FrescoUnstableTiles.update(
+        state.unstableTiles,
+        state.player,
+        dt,
+        state.width,
+        state.height
+      );
+      if (window.FrescoUnstableTiles.checkPlayerFall(state.unstableTiles, state.player, state.width, state.height)) {
+        // Reset tiles and respawn player cleanly on failure
+        window.FrescoUnstableTiles.resetTiles(state.unstableTiles);
+        state.player = window.FrescoPlayer.create(state.width, state.height);
+      }
+    }
   }
 
   if (window.FrescoCarillon) {
@@ -130,6 +151,11 @@ function render() {
   // Render acoustic gates controlled by harmonic chords
   if (window.FrescoGates) {
     window.FrescoGates.render(ctx, state.gates, width, height, time);
+  }
+
+  // Render unstable plaster-mosaic floor tiles
+  if (window.FrescoUnstableTiles) {
+    window.FrescoUnstableTiles.render(ctx, state.unstableTiles, width, height, time);
   }
 
   // Render the main playable character
@@ -222,6 +248,9 @@ function init() {
   }
   if (window.FrescoGates) {
     state.gates = window.FrescoGates.createLevelGates("level1");
+  }
+  if (window.FrescoUnstableTiles) {
+    state.unstableTiles = window.FrescoUnstableTiles.createLevelTiles("level1");
   }
   if (window.FrescoChords) {
     state.chordPuzzle = window.FrescoChords.create("level1");
