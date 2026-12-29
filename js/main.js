@@ -11,6 +11,8 @@ const state = {
   rafId: null,
   player: null,
   input: null,
+  bells: [],
+  lastBellNote: "",
 };
 
 function resizeCanvas() {
@@ -42,7 +44,39 @@ function update(dt) {
 
   if (state.player && state.input && window.FrescoPlayer) {
     const platforms = window.FrescoEnvironment ? window.FrescoEnvironment.PLATFORMS : [];
-    window.FrescoPlayer.update(state.player, state.input, dt, state.width, state.height, platforms);
+    const onInteract = (player, pointerPos) => {
+      if (window.FrescoCarillon) {
+        const hitBell = window.FrescoCarillon.interact(
+          state.bells,
+          player,
+          pointerPos,
+          state.width,
+          state.height
+        );
+        if (hitBell) {
+          state.lastBellNote = hitBell.note;
+        }
+      }
+    };
+    window.FrescoPlayer.update(
+      state.player,
+      state.input,
+      dt,
+      state.width,
+      state.height,
+      platforms,
+      onInteract
+    );
+  }
+
+  if (window.FrescoCarillon) {
+    window.FrescoCarillon.update(
+      state.bells,
+      state.player,
+      dt,
+      state.width,
+      state.height
+    );
   }
 }
 
@@ -55,6 +89,11 @@ function render() {
   } else {
     ctx.fillStyle = "#2b241f";
     ctx.fillRect(0, 0, width, height);
+  }
+
+  // Render decorative interactive carillon bells
+  if (window.FrescoCarillon) {
+    window.FrescoCarillon.render(ctx, state.bells, width, height, time);
   }
 
   // Render the main playable character
@@ -79,7 +118,12 @@ function render() {
   ctx.fillStyle = "#e0caa6";
   ctx.font = "11px system-ui, -apple-system, sans-serif";
   const playerState = player ? `  •  ${player.state}` : "";
-  ctx.fillText(`${Math.round(width)} x ${Math.round(height)}  •  ${Math.round(fps)} FPS${playerState}`, 24, 42);
+  const noteInfo = state.lastBellNote ? `  •  ♪ ${state.lastBellNote}` : "";
+  ctx.fillText(
+    `${Math.round(width)} x ${Math.round(height)}  •  ${Math.round(fps)} FPS${playerState}${noteInfo}`,
+    24,
+    42
+  );
   ctx.fillStyle = "#cbb38c";
   ctx.fillText("Click or E: Interact  •  Move: A/D or ←/→", 24, 57);
   ctx.restore();
@@ -124,6 +168,9 @@ function gameLoop(timestamp) {
 
 function init() {
   resizeCanvas();
+  if (window.FrescoCarillon) {
+    state.bells = window.FrescoCarillon.createLevelBells("level1");
+  }
   if (window.FrescoPlayer) {
     state.player = window.FrescoPlayer.create(state.width, state.height);
   }
