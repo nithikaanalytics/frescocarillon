@@ -68,6 +68,14 @@ body {
   font-family: system-ui, -apple-system, sans-serif;
 }
 
+.btn-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.action-btn,
 #next-level-btn {
   padding: 10px 22px;
   font-size: 14px;
@@ -80,9 +88,24 @@ body {
   transition: transform 0.12s ease, background 0.12s ease;
 }
 
+.action-btn.secondary {
+  background: #463222;
+  color: #f6ebd5;
+}
+
+.action-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.action-btn:hover:not(:disabled),
 #next-level-btn:hover {
   background: #fff0c2;
   transform: translateY(-1px);
+}
+
+.action-btn.secondary:hover:not(:disabled) {
+  background: #5b412c;
 }
 
 #audio-controls {

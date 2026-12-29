@@ -22,14 +22,39 @@ const state = {
   currentLevelKey: "level1",
   lastBellNote: "",
   levelComplete: false,
+  mode: "title", // "title" | "playing" | "paused" | "victory" | "failure"
 };
 
+const titleOverlayEl = document.getElementById("title-overlay");
+const startL1Btn = document.getElementById("start-l1-btn");
+const startL2Btn = document.getElementById("start-l2-btn");
+const pauseOverlayEl = document.getElementById("pause-overlay");
+const resumeBtn = document.getElementById("resume-btn");
+const pauseRestartBtn = document.getElementById("pause-restart-btn");
+const failureOverlayEl = document.getElementById("failure-overlay");
+const retryBtn = document.getElementById("retry-btn");
 const overlayEl = document.getElementById("level-complete-overlay");
 const completeTitleEl = document.getElementById("complete-title");
 const completeMsgEl = document.getElementById("complete-message");
 const nextLevelBtn = document.getElementById("next-level-btn");
 const muteBtn = document.getElementById("mute-btn");
 const volumeSlider = document.getElementById("volume-slider");
+
+function syncTitleButtons() {
+  if (!startL2Btn || !window.FrescoProgress) return;
+  const unlocked = window.FrescoProgress.isUnlocked(state.progress, "level2");
+  startL2Btn.disabled = !unlocked;
+  startL2Btn.textContent = unlocked ? "Play Level 2" : "Level 2 (Locked)";
+}
+
+function setMode(newMode) {
+  state.mode = newMode;
+  if (titleOverlayEl) titleOverlayEl.classList.toggle("hidden", newMode !== "title");
+  if (pauseOverlayEl) pauseOverlayEl.classList.toggle("hidden", newMode !== "paused");
+  if (failureOverlayEl) failureOverlayEl.classList.toggle("hidden", newMode !== "failure");
+  if (overlayEl) overlayEl.classList.toggle("hidden", newMode !== "victory");
+  if (newMode === "title") syncTitleButtons();
+}
 
 function resizeCanvas() {
   const prevWidth = state.width;
@@ -56,6 +81,11 @@ function update(dt) {
   if (dt > 0) {
     const currentFps = 1 / dt;
     state.fps = state.fps === 0 ? currentFps : state.fps * 0.9 + currentFps * 0.1;
+  }
+
+  // Only advance active gameplay when playing
+  if (state.mode !== "playing") {
+    return;
   }
 
   if (state.player && state.input && window.FrescoPlayer) {
@@ -121,9 +151,7 @@ function update(dt) {
         window.FrescoAudio.playTileCrumble();
       }
       if (window.FrescoUnstableTiles.checkPlayerFall(state.unstableTiles, state.player, state.width, state.height)) {
-        // Reset tiles and respawn player cleanly on failure
-        window.FrescoUnstableTiles.resetTiles(state.unstableTiles);
-        state.player = window.FrescoPlayer.create(state.width, state.height);
+        setMode("failure");
       }
     }
   }
@@ -194,7 +222,7 @@ function update(dt) {
               "You harmonized the entire Renaissance Dome Carillon!";
             nextLevelBtn.textContent = "Play Again";
           }
-          overlayEl.classList.remove("hidden");
+          setMode("victory");
         }
       }
     }
@@ -403,8 +431,48 @@ function init() {
     nextLevelBtn.addEventListener("click", () => {
       const next = state.currentLevelKey === "level1" ? "level2" : "level1";
       loadLevel(next);
+      setMode("playing");
     });
   }
+  if (startL1Btn) {
+    startL1Btn.addEventListener("click", () => {
+      loadLevel("level1");
+      setMode("playing");
+    });
+  }
+  if (startL2Btn) {
+    startL2Btn.addEventListener("click", () => {
+      loadLevel("level2");
+      setMode("playing");
+    });
+  }
+  if (resumeBtn) {
+    resumeBtn.addEventListener("click", () => setMode("playing"));
+  }
+  if (pauseRestartBtn) {
+    pauseRestartBtn.addEventListener("click", () => {
+      loadLevel(state.currentLevelKey);
+      setMode("playing");
+    });
+  }
+  if (retryBtn) {
+    retryBtn.addEventListener("click", () => {
+      loadLevel(state.currentLevelKey);
+      setMode("playing");
+    });
+  }
+  window.addEventListener("keydown", (e) => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === "KeyR" && state.mode !== "title") {
+      loadLevel(state.currentLevelKey);
+      setMode("playing");
+    } else if (e.code === "Escape" || e.code === "KeyP") {
+      if (state.mode === "playing") setMode("paused");
+      else if (state.mode === "paused") setMode("playing");
+    }
+  });
+  syncTitleButtons();
+  setMode("title");
   if (muteBtn && window.FrescoAudio) {
     muteBtn.addEventListener("click", () => {
       const nowMuted = window.FrescoAudio.setMuted(!window.FrescoAudio.isMuted());
