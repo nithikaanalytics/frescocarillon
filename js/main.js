@@ -12,6 +12,7 @@ const state = {
   player: null,
   input: null,
   bells: [],
+  strikeSystem: null,
   lastBellNote: "",
 };
 
@@ -45,7 +46,19 @@ function update(dt) {
   if (state.player && state.input && window.FrescoPlayer) {
     const platforms = window.FrescoEnvironment ? window.FrescoEnvironment.PLATFORMS : [];
     const onInteract = (player, pointerPos) => {
-      if (window.FrescoCarillon) {
+      if (window.FrescoStrike && state.strikeSystem) {
+        const strike = window.FrescoStrike.tryStrike(
+          state.strikeSystem,
+          state.bells,
+          player,
+          pointerPos,
+          state.width,
+          state.height
+        );
+        if (strike) {
+          state.lastBellNote = strike.note;
+        }
+      } else if (window.FrescoCarillon) {
         const hitBell = window.FrescoCarillon.interact(
           state.bells,
           player,
@@ -78,6 +91,10 @@ function update(dt) {
       state.height
     );
   }
+
+  if (window.FrescoStrike && state.strikeSystem) {
+    window.FrescoStrike.update(state.strikeSystem, dt);
+  }
 }
 
 function render() {
@@ -99,6 +116,11 @@ function render() {
   // Render the main playable character
   if (player && window.FrescoPlayer) {
     window.FrescoPlayer.render(ctx, player);
+  }
+
+  // Render strike impact effects above the player & bells
+  if (window.FrescoStrike && state.strikeSystem) {
+    window.FrescoStrike.render(ctx, state.strikeSystem);
   }
 
   // Subtle title badge, viewport/FPS readout & controls hint
@@ -170,6 +192,9 @@ function init() {
   resizeCanvas();
   if (window.FrescoCarillon) {
     state.bells = window.FrescoCarillon.createLevelBells("level1");
+  }
+  if (window.FrescoStrike) {
+    state.strikeSystem = window.FrescoStrike.create();
   }
   if (window.FrescoPlayer) {
     state.player = window.FrescoPlayer.create(state.width, state.height);
