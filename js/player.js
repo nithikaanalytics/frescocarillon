@@ -90,7 +90,7 @@
     }
   }
 
-  function updatePlayer(player, input, dt, width, height, platforms, onInteract) {
+  function updatePlayer(player, input, dt, width, height, platforms, onInteract, structures) {
     player.animTime += dt;
 
     // Smooth horizontal movement with acceleration/deceleration
@@ -154,7 +154,7 @@
     const dy = player.vy * dt;
 
     if (global.FrescoCollision) {
-      global.FrescoCollision.resolveEntityMovement(player, dx, dy, width, height, platforms);
+      global.FrescoCollision.resolveEntityMovement(player, dx, dy, width, height, platforms, structures);
     } else {
       player.x += dx;
       player.y += dy;

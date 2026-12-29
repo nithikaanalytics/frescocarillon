@@ -14,6 +14,7 @@ const state = {
   bells: [],
   strikeSystem: null,
   chordPuzzle: null,
+  gates: [],
   lastBellNote: "",
 };
 
@@ -72,6 +73,9 @@ function update(dt) {
         }
       }
     };
+    const gateStructures = window.FrescoGates
+      ? window.FrescoGates.getSolidStructures(state.gates)
+      : [];
     window.FrescoPlayer.update(
       state.player,
       state.input,
@@ -79,7 +83,8 @@ function update(dt) {
       state.width,
       state.height,
       platforms,
-      onInteract
+      onInteract,
+      gateStructures
     );
   }
 
@@ -100,6 +105,10 @@ function update(dt) {
   if (window.FrescoChords && state.chordPuzzle) {
     window.FrescoChords.update(state.chordPuzzle, dt);
   }
+
+  if (window.FrescoGates) {
+    window.FrescoGates.update(state.gates, dt);
+  }
 }
 
 function render() {
@@ -116,6 +125,11 @@ function render() {
   // Render decorative interactive carillon bells
   if (window.FrescoCarillon) {
     window.FrescoCarillon.render(ctx, state.bells, width, height, time);
+  }
+
+  // Render acoustic gates controlled by harmonic chords
+  if (window.FrescoGates) {
+    window.FrescoGates.render(ctx, state.gates, width, height, time);
   }
 
   // Render the main playable character
@@ -206,8 +220,16 @@ function init() {
   if (window.FrescoStrike) {
     state.strikeSystem = window.FrescoStrike.create();
   }
+  if (window.FrescoGates) {
+    state.gates = window.FrescoGates.createLevelGates("level1");
+  }
   if (window.FrescoChords) {
     state.chordPuzzle = window.FrescoChords.create("level1");
+    if (window.FrescoGates) {
+      state.chordPuzzle.onChordComplete.push((chord) => {
+        window.FrescoGates.unlockByChordId(state.gates, chord.id);
+      });
+    }
     if (window.FrescoStrike && state.strikeSystem) {
       window.FrescoStrike.onStrike(state.strikeSystem, (strikeEvent) => {
         window.FrescoChords.recordStrike(state.chordPuzzle, strikeEvent.note);
