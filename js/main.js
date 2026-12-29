@@ -215,7 +215,7 @@ function render() {
   const ey = exitCfg.y * height;
   const ew = exitCfg.w * width;
   const eh = exitCfg.h * height;
-  const gateOpen = state.gates.length === 0 || !state.gates[0].locked;
+  const gateOpen = state.gates.length === 0 || state.gates.every((g) => !g.locked);
   ctx.save();
   ctx.fillStyle = gateOpen ? "rgba(245, 220, 147, 0.28)" : "rgba(62, 42, 28, 0.45)";
   ctx.fillRect(ex, ey, ew, eh);
